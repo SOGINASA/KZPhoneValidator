@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Форма захвата лидов - Казахстан</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-subtitle {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #ffffff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #2d3748;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-input::placeholder {
+            color: #a0aec0;
+            font-weight: 400;
+        }
+
+        .form-input.valid {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .form-input.invalid {
+            border-color: #f56565;
+            background: #fffaf0;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .status-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .status-icon.show {
+            opacity: 1;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .form-hint {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #718096;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+
+        .form-hint.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-hint.success {
+            color: #48bb78;
+        }
+
+        .form-hint.error {
+            color: #f56565;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+
+        .success-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .info-section {
+            margin-top: 32px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #4a5568;
+            line-height: 1.4;
+        }
+
+        .operator-info {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .operator-info.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 24px;
+            }
+            
+            .form-title {
+                font-size: 24px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1 class="form-title">Оставить заявку</h1>
+            <p class="form-subtitle">Заполните форму и мы свяжемся с вами</p>
+        </div>
+
+        <form id="leadForm" class="lead-form">
+            <!-- Поле имени -->
+            <div class="form-group">
+                <label for="name" class="form-label">Ваше имя</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name"
+                        class="form-input" 
+                        placeholder="Введите ваше имя"
+                        required
+                    />
+                    <span class="status-icon" id="nameStatus"></span>
+                </div>
+                <div class="form-hint" id="nameHint">Как к вам обращаться?</div>
+            </div>
+
+            <!-- Поле телефона -->
+            <div class="form-group">
+                <label for="phone" class="form-label">Номер телефона</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone"
+                        class="form-input" 
+                        placeholder="+7 (7XX) XXX-XX-XX"
+                        required
+                    />
+                    <span class="status-icon" id="phoneStatus"></span>
+                </div>
+                <div class="form-hint" id="phoneHint">Введите казахстанский номер</div>
+                <div class="operator-info" id="operatorInfo"></div>
+            </div>
+
+            <!-- Скрытые поля для отправки -->
+            <input type="hidden" id="phone_e164" name="phone_e164" />
+            <input type="hidden" id="phone_operator" name="phone_operator" />
+
+            <!-- Кнопка отправки -->
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Отправить заявку
+            </button>
+        </form>
+
+        <!-- Сообщение об успехе -->
+        <div class="success-message" id="successMessage">
+            <div>✅ Заявка успешно отправлена!</div>
+            <div style="font-size: 14px; margin-top: 8px; opacity: 0.9;">
+                Мы свяжемся с вами в ближайшее время
+            </div>
+        </div>
+
+        <!-- Информационная секция -->
+        <div class="info-section">
+            <div class="info-title">🇰🇿 Автоматическая нормализация</div>
+            <div class="info-text">
+                Система автоматически приводит любой введенный номер к казахстанскому стандарту +7 и определяет оператора связи.
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипт формы -->
+    <script>
+        /**
+         * Система захвата лидов с нормализацией казахстанских номеров
+         */
+        
+        class KZLeadCapture {
+            constructor() {
+                this.config = {
+                    // Префиксы казахстанских операторов
+                    MOBILE_PREFIXES: new Set([
+                        "700", "701", "702", "705", "707", "708", "709", 
+                        "747", "749", "771", "775", "776", "777", "778", "779"
+                    ]),
+                    
+                    // Операторы
+                    OPERATORS: {
+                        "701": "Kcell", "702": "Kcell", "705": "Kcell", 
+                        "707": "Kcell", "708": "Kcell", "777": "Kcell", "778": "Kcell",
+                        "700": "Beeline", "771": "Beeline", "775": "Beeline", "776": "Beeline",
+                        "747": "Tele2", "749": "Резерв",
+                        "709": "Altel", "779": "Резерв"
+                    }
+                };
+
+                this.elements = {
+                    form: document.getElementById('leadForm'),
+                    name: document.getElementById('name'),
+                    phone: document.getElementById('phone'),
+                    nameStatus: document.getElementById('nameStatus'),
+                    phoneStatus: document.getElementById('phoneStatus'),
+                    nameHint: document.getElementById('nameHint'),
+                    phoneHint: document.getElementById('phoneHint'),
+                    operatorInfo: document.getElementById('operatorInfo'),
+                    submitBtn: document.getElementById('submitBtn'),
+                    successMessage: document.getElementById('successMessage'),
+                    phoneE164: document.getElementById('phone_e164'),
+                    phoneOperator: document.getElementById('phone_operator')
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.updateSubmitButton();
+            }
+
+            bindEvents() {
+                // События для поля имени
+                this.elements.name.addEventListener('input', () => this.validateName());
+                this.elements.name.addEventListener('blur', () => this.validateName());
+                
+                // События для поля телефона
+                this.elements.phone.addEventListener('input', (e) => this.handlePhoneInput(e));
+                this.elements.phone.addEventListener('blur', () => this.validatePhone());
+                
+                // Отправка формы
+                this.elements.form.addEventListener('submit', (e) => this.handleSubmit(e));
+            }
+
+            // === ВАЛИДАЦИЯ ИМЕНИ ===
+            validateName() {
+                const name = this.elements.name.value.trim();
+                const isValid = name.length >= 2;
+
+                if (name.length === 0) {
+                    this.clearFieldValidation(this.elements.name, this.elements.nameStatus, this.elements.nameHint);
+                    return false;
+                }
+
+                if (isValid) {
+                    this.setFieldValid(this.elements.name, this.elements.nameStatus, this.elements.nameHint, '✅', 'Отличное имя!');
+                } else {
+                    this.setFieldInvalid(this.elements.name, this.elements.nameStatus, this.elements.nameHint, '❌', 'Минимум 2 символа');
+                }
+
+                this.updateSubmitButton();
+                return isValid;
+            }
+
+            handlePhoneInput(e) {
+                let cursorPosition = e.target.selectionStart;
+                const oldValue = e.target.value;
+                const oldLength = oldValue.length;
+                
+                // Форматируем номер
+                const formatted = this.formatPhone(e.target.value);
+                e.target.value = formatted;
+                
+                // Корректируем позицию курсора
+                const newLength = formatted.length;
+                if (newLength > oldLength) {
+                    // Если добавились символы форматирования
+                    cursorPosition += (newLength - oldLength);
+                }
+                
+                // Устанавливаем курсор
+                setTimeout(() => {
+                    e.target.setSelectionRange(cursorPosition, cursorPosition);
+                }, 0);
+
+                // Проверяем валидность в реальном времени
+                const normalized = this.normalizePhone(formatted);
+                if (normalized.valid) {
+                    this.setFieldValid(
+                        this.elements.phone, 
+                        this.elements.phoneStatus, 
+                        this.elements.phoneHint, 
+                        '✅', 
+                        `${normalized.operator} • ${normalized.e164}`
+                    );
+                    
+                    this.elements.operatorInfo.textContent = `📱 ${normalized.operator} (${normalized.prefix})`;
+                    this.elements.operatorInfo.classList.add('show');
+                    
+                    // Заполняем скрытые поля
+                    this.elements.phoneE164.value = normalized.e164;
+                    this.elements.phoneOperator.value = normalized.operator;
+                } else {
+                    // Если номер неполный, очищаем валидацию но не показываем ошибку
+                    const digits = this.extractDigits(formatted);
+                    if (digits.length === 0) {
+                        this.clearFieldValidation(this.elements.phone, this.elements.phoneStatus, this.elements.phoneHint);
+                        this.elements.operatorInfo.classList.remove('show');
+                    } else if (digits.length < 10) {
+                        // Номер еще вводится
+                        this.clearFieldValidation(this.elements.phone, this.elements.phoneStatus, this.elements.phoneHint);
+                        this.elements.operatorInfo.classList.remove('show');
+                    } else {
+                        // Показываем ошибку только для некорректных полных номеров
+                        this.setFieldInvalid(
+                            this.elements.phone, 
+                            this.elements.phoneStatus, 
+                            this.elements.phoneHint, 
+                            '❌', 
+                            normalized.reason
+                        );
+                        this.elements.operatorInfo.classList.remove('show');
+                    }
+                    
+                    this.elements.phoneE164.value = '';
+                    this.elements.phoneOperator.value = '';
+                }
+                
+                this.updateSubmitButton();
+            }
+
+            formatPhone(value) {
+                let digits = this.extractDigits(value);
+                
+                // Автоматически добавляем 7 если пользователь начинает с мобильного префикса
+                if (digits.length > 0 && digits.length <= 3 && this.config.MOBILE_PREFIXES.has(digits.padEnd(3, '0').slice(0, 3))) {
+                    if (!digits.startsWith('7')) {
+                        digits = '7' + digits;
+                    }
+                }
+                
+                // Нормализация: 8 -> 7
+                if (digits.length >= 1 && digits[0] === "8") {
+                    digits = "7" + digits.slice(1);
+                }
+                
+                // Ограничиваем длину
+                if (digits.length > 11) digits = digits.slice(0, 11);
+
+                // Форматируем по частям
+                if (digits.length === 0) return "";
+                if (digits.length <= 1) return `+${digits}`;
+                if (digits.length <= 4) return `+7 (${digits.slice(1)}`;
+                if (digits.length <= 7) return `+7 (${digits.slice(1, 4)}) ${digits.slice(4)}`;
+                if (digits.length <= 9) return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+                
+                return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+            }
+
+            validatePhone() {
+                const result = this.normalizePhone(this.elements.phone.value);
+                
+                if (result.valid) {
+                    this.elements.phone.value = result.pretty;
+                    this.elements.phoneE164.value = result.e164;
+                    this.elements.phoneOperator.value = result.operator;
+                    
+                    this.setFieldValid(
+                        this.elements.phone, 
+                        this.elements.phoneStatus, 
+                        this.elements.phoneHint, 
+                        '✅', 
+                        `${result.operator} • ${result.e164}`
+                    );
+                    
+                    this.elements.operatorInfo.textContent = `📱 ${result.operator} (${result.prefix})`;
+                    this.elements.operatorInfo.classList.add('show');
+                } else {
+                    this.elements.phoneE164.value = '';
+                    this.elements.phoneOperator.value = '';
+                    
+                    if (this.extractDigits(this.elements.phone.value).length > 0) {
+                        this.setFieldInvalid(
+                            this.elements.phone, 
+                            this.elements.phoneStatus, 
+                            this.elements.phoneHint, 
+                            '❌', 
+                            result.reason
+                        );
+                    }
+                    
+                    this.elements.operatorInfo.classList.remove('show');
+                }
+
+                this.updateSubmitButton();
+                return result.valid;
+            }
+
+            normalizePhone(raw) {
+                if (!raw || !raw.trim()) {
+                    return { valid: false, reason: "Введите номер телефона" };
+                }
+
+                let digits = this.extractDigits(raw);
+
+                // Нормализация форматов
+                if (digits.length === 11 && digits[0] === "8") {
+                    digits = "7" + digits.slice(1);
+                }
+                if (digits.length === 10 && digits[0] === "7") {
+                    digits = "7" + digits;
+                }
+
+                // Проверка корректной длины
+                if (digits.length !== 11) {
+                    if (digits.length < 10) {
+                        return { valid: false, reason: "Номер слишком короткий" };
+                    } else {
+                        return { valid: false, reason: "Номер слишком длинный" };
+                    }
+                }
+
+                // Проверка начала с +77
+                if (!digits.startsWith("77")) {
+                    return { valid: false, reason: "Номер должен начинаться с +77" };
+                }
+
+                const prefix = digits.slice(1, 4); // Берем префикс без первой 7
+
+                // Проверка мобильного номера
+                if (this.config.MOBILE_PREFIXES.has(prefix)) {
+                    return {
+                        valid: true,
+                        e164: "+" + digits,
+                        pretty: this.formatPhone(digits),
+                        operator: this.config.OPERATORS[prefix] || "Неизвестный",
+                        prefix: prefix,
+                        raw: digits
+                    };
+                }
+                
+                return { valid: false, reason: "Неподдерживаемый префикс оператора" };
+            }
+
+            // === УТИЛИТЫ ===
+            extractDigits(str) {
+                return (str || "").replace(/\D+/g, "");
+            }
+
+            // === ВАЛИДАЦИЯ ПОЛЕЙ ===
+            setFieldValid(input, status, hint, icon, message) {
+                input.classList.add('valid');
+                input.classList.remove('invalid');
+                
+                status.textContent = icon;
+                status.classList.add('show');
+                
+                hint.textContent = message;
+                hint.classList.add('show', 'success');
+                hint.classList.remove('error');
+            }
+
+            setFieldInvalid(input, status, hint, icon, message) {
+                input.classList.add('invalid');
+                input.classList.remove('valid');
+                
+                status.textContent = icon;
+                status.classList.add('show');
+                
+                hint.textContent = message;
+                hint.classList.add('show', 'error');
+                hint.classList.remove('success');
+            }
+
+            clearFieldValidation(input, status, hint) {
+                input.classList.remove('valid', 'invalid');
+                status.classList.remove('show');
+                hint.classList.remove('show', 'success', 'error');
+            }
+
+            // === КНОПКА ОТПРАВКИ ===
+            updateSubmitButton() {
+                const nameValid = this.elements.name.classList.contains('valid');
+                const phoneValid = this.elements.phone.classList.contains('valid');
+                const isFormValid = nameValid && phoneValid;
+                
+                this.elements.submitBtn.disabled = !isFormValid;
+            }
+
+            // === ОТПРАВКА ФОРМЫ ===
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                // Финальная валидация
+                const nameValid = this.validateName();
+                const phoneValid = this.validatePhone();
+                
+                if (!nameValid || !phoneValid) {
+                    return;
+                }
+
+                // Показываем загрузку
+                const originalText = this.elements.submitBtn.innerHTML;
+                this.elements.submitBtn.innerHTML = '<span class="loading"></span> Отправка...';
+                this.elements.submitBtn.disabled = true;
+
+                try {
+                    // Собираем данные формы
+                    const formData = {
+                        name: this.elements.name.value.trim(),
+                        phone: this.elements.phone.value,
+                        phone_e164: this.elements.phoneE164.value,
+                        phone_operator: this.elements.phoneOperator.value,
+                        timestamp: new Date().toISOString(),
+                        source: 'lead_form'
+                    };
+
+                    // Имитируем отправку (замените на реальную отправку)
+                    await this.simulateSubmission(formData);
+                    
+                    // Показываем успех
+                    this.showSuccess();
+                    
+                } catch (error) {
+                    console.error('Ошибка отправки:', error);
+                    alert('Произошла ошибка при отправке формы. Попробуйте еще раз.');
+                } finally {
+                    // Восстанавливаем кнопку
+                    this.elements.submitBtn.innerHTML = originalText;
+                    this.elements.submitBtn.disabled = false;
+                }
+            }
+
+            async simulateSubmission(data) {
+                // Имитация отправки на сервер
+                console.log('Отправляем данные:', data);
+                
+                // Здесь должен быть реальный запрос на сервер:
+                // const response = await fetch('/api/leads', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify(data)
+                // });
+                
+                return new Promise(resolve => setTimeout(resolve, 2000));
+            }
+
+            showSuccess() {
+                // Скрываем форму
+                this.elements.form.style.opacity = '0.3';
+                
+                // Показываем сообщение об успехе
+                this.elements.successMessage.classList.add('show');
+                
+                // Через 5 секунд сбрасываем форму
+                setTimeout(() => {
+                    this.resetForm();
+                }, 5000);
+            }
+
+            resetForm() {
+                this.elements.form.reset();
+                this.elements.phoneE164.value = '';
+                this.elements.phoneOperator.value = '';
+                
+                // Очищаем все валидации
+                this.clearFieldValidation(this.elements.name, this.elements.nameStatus, this.elements.nameHint);
+                this.clearFieldValidation(this.elements.phone, this.elements.phoneStatus, this.elements.phoneHint);
+                this.elements.operatorInfo.classList.remove('show');
+                
+                // Скрываем сообщение об успехе
+                this.elements.successMessage.classList.remove('show');
+                this.elements.form.style.opacity = '1';
+                
+                // Обновляем кнопку
+                this.updateSubmitButton();
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            new KZLeadCapture();
+        });
+    </script>
+</body>
+</html>

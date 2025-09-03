@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пример интеграции KZPhoneValidator</title>
+    <style>
+        /* Ваш собственный дизайн */
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Стили для полей ввода */
+        .phone-field {
+            margin-bottom: 20px;
+        }
+
+        .phone-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .phone-field input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .phone-field input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        /* Стили состояний валидации */
+        .phone-field input.valid {
+            border-color: #28a745;
+            background-color: #f8fff9;
+        }
+
+        .phone-field input.invalid {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+        .validation-message {
+            margin-top: 5px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .validation-message.success {
+            color: #28a745;
+        }
+
+        .validation-message.error {
+            color: #dc3545;
+        }
+
+        .operator-info {
+            margin-top: 5px;
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Стили кнопок */
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background: #0056b3;
+        }
+
+        /* Результаты */
+        .result {
+            background: #e9ecef;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .api-example {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .api-example h4 {
+            margin-top: 0;
+            color: #495057;
+        }
+
+        .api-example code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🇰🇿 KZPhoneValidator - Примеры интеграции</h1>
+
+    <div class="demo-grid">
+        <!-- Базовый пример -->
+        <div class="form-section">
+            <h2>1. Базовая интеграция</h2>
+            
+            <div class="phone-field">
+                <label for="phone1">Номер телефона:</label>
+                <input type="tel" id="phone1" placeholder="Введите номер">
+                <div class="validation-message" id="message1"></div>
+                <div class="operator-info" id="operator1"></div>
+            </div>
+            
+            <button onclick="getPhone1Info()">Получить данные</button>
+            <div class="result" id="result1"></div>
+        </div>
+
+        <!-- Продвинутый пример -->
+        <div class="form-section">
+            <h2>2. С настройками</h2>
+            
+            <div class="phone-field">
+                <label for="phone2">Номер телефона:</label>
+                <input type="tel" id="phone2" placeholder="Введите номер">
+                <div class="validation-message" id="message2"></div>
+                <div class="operator-info" id="operator2"></div>
+            </div>
+            
+            <button onclick="getPhone2Info()">Получить данные</button>
+            <button onclick="clearPhone2()">Очистить</button>
+            <div class="result" id="result2"></div>
+        </div>
+    </div>
+
+    <!-- Форма с несколькими полями -->
+    <div class="form-section">
+        <h2>3. Форма с несколькими номерами</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="phone-field">
+                <label for="phone3">Основной номер:</label>
+                <input type="tel" id="phone3" placeholder="Основной номер">
+                <div class="validation-message" id="message3"></div>
+            </div>
+            
+            <div class="phone-field">
+                <label for="phone4">Дополнительный номер:</label>
+                <input type="tel" id="phone4" placeholder="Дополнительный номер">
+                <div class="validation-message" id="message4"></div>
+            </div>
+        </div>
+        
+        <button id="submitForm" disabled onclick="submitMultiForm()">Отправить форму</button>
+        <div class="result" id="result3"></div>
+    </div>
+
+    <!-- API примеры -->
+    <div class="form-section">
+        <h2>4. API без привязки к DOM</h2>
+        
+        <div class="api-example">
+            <h4>Статические методы:</h4>
+            <button onclick="testStaticValidation()">Тест валидации</button>
+            <button onclick="testStaticFormatting()">Тест форматирования</button>
+            <div class="result" id="result4"></div>
+        </div>
+    </div>
+
+    <!-- Подключаем библиотеку -->
+    <script>
+        /**
+         * KZPhoneValidator - Библиотека для валидации казахстанских номеров
+         * (здесь встроена прямо в HTML, в реальном проекте подключается отдельным файлом)
+         */
+        class KZPhoneValidator {
+            constructor(inputSelector, options = {}) {
+                this.config = {
+                    MOBILE_PREFIXES: new Set([
+                        "700", "701", "702", "705", "707", "708", "709", 
+                        "747", "749", "771", "775", "776", "777", "778", "779"
+                    ]),
+                    
+                    OPERATORS: {
+                        "701": "Kcell", "702": "Kcell", "705": "Kcell", 
+                        "707": "Kcell", "708": "Kcell", "777": "Kcell", "778": "Kcell",
+                        "700": "Beeline", "771": "Beeline", "775": "Beeline", "776": "Beeline",
+                        "747": "Tele2", "749": "Резерв",
+                        "709": "Altel", "779": "Резерв"
+                    }
+                };
+
+                this.options = {
+                    autoFormat: true,
+                    realTimeValidation: true,
+                    showOperatorInfo: true,
+                    placeholder: "+7 (7XX) XXX-XX-XX",
+                    ...options
+                };
+
+                this.input = typeof inputSelector === 'string' 
+                    ? document.querySelector(inputSelector) 
+                    : inputSelector;
+                    
+                if (!this.input) {
+                    throw new Error(`KZPhoneValidator: Элемент '${inputSelector}' не найден`);
+                }
+
+                this.callbacks = {
+                    onValid: null,
+                    onInvalid: null,
+                    onChange: null,
+                    onOperatorDetected: null
+                };
+
+                this.lastValidResult = null;
+                this.isValid = false;
+
+                this.init();
+            }
+
+            init() {
+                if (this.options.placeholder) {
+                    this.input.placeholder = this.options.placeholder;
+                }
+
+                this.input.addEventListener('input', (e) => this.handleInput(e));
+                this.input.addEventListener('blur', () => this.handleBlur());
+                this.input.addEventListener('paste', (e) => this.handlePaste(e));
+                
+                if (this.input.value.trim()) {
+                    this.validateAndFormat(this.input.value);
+                }
+            }
+
+            setCallbacks(callbacks) {
+                this.callbacks = { ...this.callbacks, ...callbacks };
+                return this;
+            }
+
+            validate(phone) {
+                return this.normalizePhone(phone);
+            }
+
+            format(phone) {
+                return this.formatPhone(phone);
+            }
+
+            getValidationResult() {
+                return this.lastValidResult;
+            }
+
+            isValidPhone() {
+                return this.isValid;
+            }
+
+            setValue(phone) {
+                this.input.value = phone;
+                this.validateAndFormat(phone);
+            }
+
+            clear() {
+                this.input.value = '';
+                this.isValid = false;
+                this.lastValidResult = null;
+                this.triggerChange('', null);
+            }
+
+            getE164() {
+                return this.lastValidResult ? this.lastValidResult.e164 : null;
+            }
+
+            getOperatorInfo() {
+                if (!this.lastValidResult) return null;
+                return {
+                    name: this.lastValidResult.operator,
+                    prefix: this.lastValidResult.prefix
+                };
+            }
+
+            handleInput(e) {
+                let cursorPosition = e.target.selectionStart;
+                const oldValue = e.target.value;
+                const oldLength = oldValue.length;
+                
+                if (this.options.autoFormat) {
+                    const formatted = this.formatPhone(e.target.value);
+                    e.target.value = formatted;
+                    
+                    const newLength = formatted.length;
+                    if (newLength > oldLength) {
+                        cursorPosition += (newLength - oldLength);
+                    }
+                    
+                    setTimeout(() => {
+                        e.target.setSelectionRange(cursorPosition, cursorPosition);
+                    }, 0);
+                }
+
+                if (this.options.realTimeValidation) {
+                    this.validateAndFormat(e.target.value);
+                } else {
+                    this.triggerChange(e.target.value, null);
+                }
+            }
+
+            handleBlur() {
+                this.validateAndFormat(this.input.value);
+            }
+
+            handlePaste(e) {
+                setTimeout(() => {
+                    this.validateAndFormat(this.input.value);
+                }, 0);
+            }
+
+            validateAndFormat(phone) {
+                const result = this.normalizePhone(phone);
+                const formatted = this.options.autoFormat ? this.formatPhone(phone) : phone;
+                
+                if (result.valid) {
+                    this.isValid = true;
+                    this.lastValidResult = result;
+                    
+                    if (this.options.autoFormat && this.input.value !== result.pretty) {
+                        this.input.value = result.pretty;
+                    }
+                    
+                    this.triggerValid(result);
+                    
+                    if (this.options.showOperatorInfo && this.callbacks.onOperatorDetected) {
+                        this.callbacks.onOperatorDetected(result.operator, result.prefix);
+                    }
+                } else {
+                    this.isValid = false;
+                    const digits = this.extractDigits(phone);
+                    
+                    if (digits.length === 0) {
+                        this.lastValidResult = null;
+                    } else if (digits.length < 10) {
+                        // Номер еще вводится
+                    } else {
+                        this.triggerInvalid(result);
+                    }
+                }
+                
+                this.triggerChange(formatted, result.valid ? result : null);
+            }
+
+            formatPhone(value) {
+                let digits = this.extractDigits(value);
+                
+                if (digits.length > 0 && digits.length <= 3 && this.config.MOBILE_PREFIXES.has(digits.padEnd(3, '0').slice(0, 3))) {
+                    if (!digits.startsWith('7')) {
+                        digits = '7' + digits;
+                    }
+                }
+                
+                if (digits.length >= 1 && digits[0] === "8") {
+                    digits = "7" + digits.slice(1);
+                }
+                
+                if (digits.length > 11) digits = digits.slice(0, 11);
+
+                if (digits.length === 0) return "";
+                if (digits.length <= 1) return `+${digits}`;
+                if (digits.length <= 4) return `+7 (${digits.slice(1)}`;
+                if (digits.length <= 7) return `+7 (${digits.slice(1, 4)}) ${digits.slice(4)}`;
+                if (digits.length <= 9) return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+                
+                return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+            }
+
+            normalizePhone(raw) {
+                if (!raw || !raw.trim()) {
+                    return { valid: false, reason: "Введите номер телефона" };
+                }
+
+                let digits = this.extractDigits(raw);
+
+                if (digits.length === 11 && digits[0] === "8") {
+                    digits = "7" + digits.slice(1);
+                }
+                if (digits.length === 10 && digits[0] === "7") {
+                    digits = "7" + digits;
+                }
+
+                if (digits.length !== 11) {
+                    if (digits.length < 10) {
+                        return { valid: false, reason: "Номер слишком короткий" };
+                    } else {
+                        return { valid: false, reason: "Номер слишком длинный" };
+                    }
+                }
+
+                if (!digits.startsWith("77")) {
+                    return { valid: false, reason: "Номер должен начинаться с +77" };
+                }
+
+                const prefix = digits.slice(1, 4);
+
+                if (this.config.MOBILE_PREFIXES.has(prefix)) {
+                    return {
+                        valid: true,
+                        e164: "+" + digits,
+                        pretty: this.formatPhone(digits),
+                        operator: this.config.OPERATORS[prefix] || "Неизвестный",
+                        prefix: prefix,
+                        raw: digits
+                    };
+                }
+                
+                return { valid: false, reason: "Неподдерживаемый префикс оператора" };
+            }
+
+            extractDigits(str) {
+                return (str || "").replace(/\D+/g, "");
+            }
+
+            triggerValid(result) {
+                if (this.callbacks.onValid) {
+                    this.callbacks.onValid(result);
+                }
+            }
+
+            triggerInvalid(error) {
+                if (this.callbacks.onInvalid) {
+                    this.callbacks.onInvalid(error);
+                }
+            }
+
+            triggerChange(formatted, result) {
+                if (this.callbacks.onChange) {
+                    this.callbacks.onChange(formatted, result);
+                }
+            }
+
+            static createMultiple(config) {
+                const validators = {};
+                
+                Object.keys(config).forEach(key => {
+                    const fieldConfig = config[key];
+                    validators[key] = new KZPhoneValidator(fieldConfig.selector, fieldConfig.options);
+                    
+                    if (fieldConfig.callbacks) {
+                        validators[key].setCallbacks(fieldConfig.callbacks);
+                    }
+                });
+                
+                return validators;
+            }
+
+            static validatePhone(phone) {
+                const tempValidator = new KZPhoneValidator(document.createElement('input'));
+                return tempValidator.validate(phone);
+            }
+
+            static formatPhone(phone) {
+                const tempValidator = new KZPhoneValidator(document.createElement('input'));
+                return tempValidator.format(phone);
+            }
+        }
+
+        // Глобальная доступность
+        window.KZPhoneValidator = KZPhoneValidator;
+    </script>
+
+    <script>
+        // === ПРИМЕРЫ ИНТЕГРАЦИИ ===
+
+        // 1. Базовая интеграция
+        const validator1 = new KZPhoneValidator('#phone1');
+        
+        validator1.setCallbacks({
+            onValid: (result) => {
+                document.getElementById('phone1').className = 'valid';
+                document.getElementById('message1').className = 'validation-message success';
+                document.getElementById('message1').textContent = `✅ ${result.operator} • ${result.e164}`;
+                document.getElementById('operator1').textContent = `📱 ${result.operator} (${result.prefix})`;
+            },
+            
+            onInvalid: (error) => {
+                document.getElementById('phone1').className = 'invalid';
+                document.getElementById('message1').className = 'validation-message error';
+                document.getElementById('message1').textContent = `❌ ${error.reason}`;
+                document.getElementById('operator1').textContent = '';
+            },
+            
+            onChange: (formatted, result) => {
+                if (!result && !formatted) {
+                    document.getElementById('phone1').className = '';
+                    document.getElementById('message1').className = 'validation-message';
+                    document.getElementById('message1').textContent = '';
+                    document.getElementById('operator1').textContent = '';
+                }
+            }
+        });
+
+        // 2. Продвинутая интеграция с настройками
+        const validator2 = new KZPhoneValidator('#phone2', {
+            realTimeValidation: true,
+            showOperatorInfo: true
+        });
+        
+        validator2.setCallbacks({
+            onValid: (result) => {
+                document.getElementById('phone2').className = 'valid';
+                document.getElementById('message2').className = 'validation-message success';
+                document.getElementById('message2').textContent = `✅ Номер корректный`;
+                document.getElementById('operator2').textContent = `Оператор: ${result.operator}, Префикс: ${result.prefix}`;
+            },
+            
+            onInvalid: (error) => {
+                document.getElementById('phone2').className = 'invalid';
+                document.getElementById('message2').className = 'validation-message error';
+                document.getElementById('message2').textContent = `❌ ${error.reason}`;
+                document.getElementById('operator2').textContent = '';
+            },
+            
+            onChange: (formatted, result) => {
+                if (!result && !formatted) {
+                    document.getElementById('phone2').className = '';
+                    document.getElementById('message2').className = 'validation-message';
+                    document.getElementById('message2').textContent = '';
+                    document.getElementById('operator2').textContent = '';
+                }
+                
+                console.log('Изменение в поле 2:', { formatted, result });
+            }
+        });
+
+        // 3. Множественные поля с общей логикой
+        const multiValidators = KZPhoneValidator.createMultiple({
+            primary: {
+                selector: '#phone3',
+                callbacks: {
+                    onValid: (result) => updateFieldStatus('phone3', 'message3', true, `✅ Основной: ${result.operator}`),
+                    onInvalid: (error) => updateFieldStatus('phone3', 'message3', false, `❌ ${error.reason}`),
+                    onChange: () => updateFormButton()
+                }
+            },
+            secondary: {
+                selector: '#phone4',
+                callbacks: {
+                    onValid: (result) => updateFieldStatus('phone4', 'message4', true, `✅ Доп.: ${result.operator}`),
+                    onInvalid: (error) => updateFieldStatus('phone4', 'message4', false, `❌ ${error.reason}`),
+                    onChange: () => updateFormButton()
+                }
+            }
+        });
+
+        // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
+
+        function updateFieldStatus(inputId, messageId, isValid, message) {
+            const input = document.getElementById(inputId);
+            const messageEl = document.getElementById(messageId);
+            
+            input.className = isValid ? 'valid' : 'invalid';
+            messageEl.className = `validation-message ${isValid ? 'success' : 'error'}`;
+            messageEl.textContent = message;
+        }
+
+        function updateFormButton() {
+            const submitBtn = document.getElementById('submitForm');
+            const isPrimary = multiValidators.primary.isValidPhone();
+            const isSecondary = multiValidators.secondary.isValidPhone();
+            
+            submitBtn.disabled = !(isPrimary && isSecondary);
+        }
+
+        // === ФУНКЦИИ ДЕМО ===
+
+        function getPhone1Info() {
+            const result = validator1.getValidationResult();
+            const e164 = validator1.getE164();
+            const operator = validator1.getOperatorInfo();
+            
+            document.getElementById('result1').textContent = 
+                `Результат валидации:\n${JSON.stringify(result, null, 2)}\n\n` +
+                `E164: ${e164}\n` +
+                `Оператор: ${JSON.stringify(operator, null, 2)}`;
+        }
+
+        function getPhone2Info() {
+            const isValid = validator2.isValidPhone();
+            const result = validator2.getValidationResult();
+            
+            document.getElementById('result2').textContent = 
+                `Валиден: ${isValid}\n` +
+                `Полная информация:\n${JSON.stringify(result, null, 2)}`;
+        }
+
+        function clearPhone2() {
+            validator2.clear();
+            document.getElementById('result2').textContent = '';
+        }
+
+        function submitMultiForm() {
+            const primaryResult = multiValidators.primary.getValidationResult();
+            const secondaryResult = multiValidators.secondary.getValidationResult();
+            
+            const formData = {
+                primary_phone: primaryResult.e164,
+                primary_operator: primaryResult.operator,
+                secondary_phone: secondaryResult.e164,
+                secondary_operator: secondaryResult.operator,
+                timestamp: new Date().toISOString()
+            };
+            
+            document.getElementById('result3').textContent = 
+                `Данные для отправки:\n${JSON.stringify(formData, null, 2)}`;
+        }
+
+        function testStaticValidation() {
+            const testNumbers = [
+                '+7 701 123 45 67',
+                '8 (777) 999-88-77',
+                '87019998877',
+                '+7 701 invalid',
+                '701234567'
+            ];
+            
+            let results = 'Тест статической валидации:\n\n';
+            
+            testNumbers.forEach(phone => {
+                const result = KZPhoneValidator.validatePhone(phone);
+                results += `"${phone}" -> ${result.valid ? '✅' : '❌'} ${result.valid ? result.e164 : result.reason}\n`;
+            });
+            
+            document.getElementById('result4').textContent = results;
+        }
+
+        function testStaticFormatting() {
+            const testNumbers = [
+                '77011234567',
+                '87011234567',
+                '7011234567',
+                '+77011234567'
+            ];
+            
+            let results = 'Тест статического форматирования:\n\n';
+            
+            testNumbers.forEach(phone => {
+                const formatted = KZPhoneValidator.formatPhone(phone);
+                results += `"${phone}" -> "${formatted}"\n`;
+            });
+            
+            document.getElementById('result4').textContent = results;
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('KZPhoneValidator готов к работе!');
+        });
+    </script>
+
+    <!-- Документация по интеграции -->
+    <div class="form-section">
+        <h2>📖 Документация по интеграции</h2>
+        
+        <div class="api-example">
+            <h4>1. Подключение библиотеки:</h4>
+            <code>&lt;script src="kz-phone-validator.js"&gt;&lt;/script&gt;</code>
+        </div>
+        
+        <div class="api-example">
+            <h4>2. Базовое использование:</h4>
+            <code>const validator = new KZPhoneValidator('#phone-input');</code>
+        </div>
+        
+        <div class="api-example">
+            <h4>3. С настройками:</h4>
+            <code>
+                const validator = new KZPhoneValidator('#phone-input', {<br>
+                &nbsp;&nbsp;autoFormat: true,<br>
+                &nbsp;&nbsp;realTimeValidation: true,<br>
+                &nbsp;&nbsp;showOperatorInfo: true<br>
+                });
+            </code>
+        </div>
+        
+        <div class="api-example">
+            <h4>4. Установка callbacks:</h4>
+            <code>
+                validator.setCallbacks({<br>
+                &nbsp;&nbsp;onValid: (result) => { /* ваш код */ },<br>
+                &nbsp;&nbsp;onInvalid: (error) => { /* ваш код */ },<br>
+                &nbsp;&nbsp;onChange: (formatted, result) => { /* ваш код */ }<br>
+                });
+            </code>
+        </div>
+        
+        <div class="api-example">
+            <h4>5. Получение данных:</h4>
+            <code>
+                validator.getE164() // +77011234567<br>
+                validator.getOperatorInfo() // {name: "Kcell", prefix: "701"}<br>
+                validator.isValidPhone() // true/false
+            </code>
+        </div>
+        
+        <div class="api-example">
+            <h4>6. Статические методы:</h4>
+            <code>
+                KZPhoneValidator.validatePhone('+77011234567')<br>
+                KZPhoneValidator.formatPhone('77011234567')
+            </code>
+        </div>
+    </div>
+</body>
+</html>
